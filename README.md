@@ -3,6 +3,7 @@
 This service runs on the DigitalOcean droplet.
 Every minute it loads inventory syncs that failed in the last 24 hours.
 It pushes a row again only when the error looks like a rate limit.
+It also pushes a row again when the error message contains "sentinel", in any case.
 After a push it waits 15 seconds and checks again, until those rows are gone.
 
 Rows such as "Operation Not Allowed" are logged and left alone.
@@ -224,7 +225,7 @@ python3 -m unittest test_config -v
 - Mock BigSeller HTTP server that mimics real API behavior
 - Verifies CSRF token header is sent (regression test for the original bug)
 - Tests pagination when fetching failed syncs
-- Tests row classification (rate-limit errors pushed, others skipped)
+- Tests row classification (rate-limit and sentinel errors pushed, others skipped)
 - Tests the 15-second recheck loop
 - Tests the 10-push-per-cycle cap
 - Tests session expiration detection

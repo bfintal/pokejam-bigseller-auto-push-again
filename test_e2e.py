@@ -621,6 +621,22 @@ class TestCheckCommand(E2ETestBase):
 class TestFullCycleIntegration(E2ETestBase):
     """Full integration tests running complete cycles."""
 
+    def test_sentinel_error_is_pushed(self):
+        """A failed sync whose error contains sentinel is pushed again."""
+        self.write_cookie("JSESSIONID=abc; muc_token=csrf")
+        self.mock_server.failed_rows = [
+            {
+                "id": 91001,
+                "sku": "SENTINEL_SKU",
+                "errorMsg": "Sync blocked by Sentinel guard",
+            },
+            {"id": 91002, "sku": "LEAVE", "errorMsg": "Operation Not Allowed"},
+        ]
+
+        run.run_cycle()
+
+        self.assertEqual(self.mock_server.pushed_ids, [91001])
+
     def test_full_cycle_with_mixed_rows(self):
         """Test a full cycle with both pushable and skippable rows."""
         self.write_cookie("JSESSIONID=abc; muc_token=csrf")

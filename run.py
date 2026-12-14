@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Push BigSeller inventory syncs again when the failure looks like a rate limit."""
+"""Push BigSeller inventory syncs again when the failure looks like a rate limit or mentions sentinel."""
 
 import json
 import os
@@ -37,7 +37,7 @@ LIST_BODY = {
     "hour24": True,
 }
 
-NEEDLES = ("too many requests", "exceeded", "limit", "frequency", "seconds")
+NEEDLES = ("too many requests", "exceeded", "limit", "frequency", "seconds", "sentinel")
 
 CSRF_TOKEN_COOKIES = ("muc_token", "XSRF-TOKEN", "csrf_token", "_csrf")
 CSRF_TOKEN_HEADER = "X-XSRF-TOKEN"

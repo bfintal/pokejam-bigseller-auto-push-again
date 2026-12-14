@@ -61,6 +61,20 @@ class ClassifyTests(unittest.TestCase):
             "seconds",
         ])
 
+    def test_sentinel_errors_are_selected_for_push(self):
+        rows = [
+            {"id": 11, "sku": "A", "errorMsg": "Sentinel rejected the sync"},
+            {"id": 12, "sku": "B", "errorMsgList": [{"error": "upstream SENTINEL timeout"}]},
+            {"id": 13, "sku": "C", "errorMsgList": ["wrapped sentinel failure"]},
+        ]
+        matched, skipped = run.classify(rows)
+        self.assertEqual(skipped, [])
+        self.assertEqual([row["id"] for row, _needle, _text in matched], [11, 12, 13])
+        self.assertEqual(
+            [needle for _row, needle, _text in matched],
+            ["sentinel", "sentinel", "sentinel"],
+        )
+
     def test_duplicate_ids_are_pushed_once(self):
         rows = [
             {"id": 9, "sku": "A", "errorMsg": "too many requests"},
